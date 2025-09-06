@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PARI-- HOST - Free HTML Hosting</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Your existing CSS remains the same */
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">PARI<span>--</span> HOST</div>
+        
+        <div class="upload-container">
+            <h2 class="upload-title">Upload HTML File</h2>
+            
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                </div>
+                <p class="upload-text">Drag & drop your HTML file or click to browse</p>
+                <input type="file" id="fileInput" class="file-input" accept=".html,.htm">
+                <button class="btn" id="selectButton">Select File</button>
+            </div>
+            
+            <div class="progress-container" id="progressContainer">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            
+            <div class="status-message" id="statusMessage"></div>
+            
+            <div class="success-message" id="successMessage">
+                <i class="fas fa-check-circle"></i> Your website is now live with a global URL
+            </div>
+            
+            <div class="link-container" id="linkContainer">
+                <p class="link-text">Global Access URL <span class="global-badge">LIVE</span></p>
+                <span class="link-url" id="linkUrl"></span>
+                
+                <div class="action-buttons">
+                    <button class="copy-btn" id="copyButton">
+                        <i class="fas fa-copy"></i> Copy URL
+                    </button>
+                    <a href="#" class="view-site-btn" id="viewSiteButton" target="_blank">
+                        <i class="fas fa-external-link-alt"></i> Visit Site
+                    </a>
+                    <button class="share-btn" id="shareButton">
+                        <i class="fas fa-share-alt"></i> Share
+                    </button>
+                </div>
+            </div>
+            
+            <button class="btn btn-primary btn-disabled" id="publishButton" disabled>Publish Website</button>
+            
+            <p class="upload-info">
+                <i class="fas fa-info-circle"></i> Free HTML hosting with global access. Max file size: 5MB
+            </p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const uploadArea = document.getElementById('uploadArea');
+            const fileInput = document.getElementById('fileInput');
+            const selectButton = document.getElementById('selectButton');
+            const publishButton = document.getElementById('publishButton');
+            const progressContainer = document.getElementById('progressContainer');
+            const progressBar = document.getElementById('progressBar');
+            const statusMessage = document.getElementById('statusMessage');
+            const successMessage = document.getElementById('successMessage');
+            const linkContainer = document.getElementById('linkContainer');
+            const linkUrl = document.getElementById('linkUrl');
+            const copyButton = document.getElementById('copyButton');
+            const viewSiteButton = document.getElementById('viewSiteButton');
+            const shareButton = document.getElementById('shareButton');
+            
+            let uploadedFile = null;
+            
+            // Select file button
+            selectButton.addEventListener('click', function() {
+                fileInput.click();
+            });
+            
+            // File input change
+            fileInput.addEventListener('change', function() {
+                if (this.files.length > 0) {
+                    handleFileUpload(this.files[0]);
+                }
+            });
+            
+            // Drag and drop functionality
+            uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                uploadArea.classList.add('highlight');
+            });
+            
+            uploadArea.addEventListener('dragleave', function() {
+                uploadArea.classList.remove('highlight');
+            });
+            
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                uploadArea.classList.remove('highlight');
+                
+                if (e.dataTransfer.files.length > 0) {
+                    handleFileUpload(e.dataTransfer.files[0]);
+                }
+            });
+            
+            // Click on upload area
+            uploadArea.addEventListener('click', function() {
+                fileInput.click();
+            });
+            
+            // Publish button
+            publishButton.addEventListener('click', function() {
+                publishWebsite();
+            });
+            
+            // Copy link button
+            copyButton.addEventListener('click', function() {
+                navigator.clipboard.writeText(linkUrl.textContent)
+                    .then(() => {
+                        const originalText = copyButton.innerHTML;
+                        copyButton.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                        setTimeout(() => {
+                            copyButton.innerHTML = originalText;
+                        }, 2000);
+                    })
+                    .catch(err => {
+                        alert('Could not copy text. Please manually select and copy the URL.');
+                    });
+            });
+            
+            // Share button
+            shareButton.addEventListener('click', function() {
+                if (navigator.share) {
+                    navigator.share({
+                        title: 'Check out my website',
+                        text: 'I published a website using PARI-- HOST',
+                        url: linkUrl.textContent
+                    })
+                    .catch(err => {
+                        alert('Sharing failed. Please manually share the URL.');
+                    });
+                } else {
+                    alert(`Share this URL: ${linkUrl.textContent}`);
+                }
+            });
+            
+            // Handle file upload
+            function handleFileUpload(file) {
+                // Check if it's an HTML file
+                if (!file.type.includes('html') && !file.name.endsWith('.html') && !file.name.endsWith('.htm')) {
+                    statusMessage.textContent = 'Error: Please upload an HTML file only.';
+                    statusMessage.className = 'status-message error-message';
+                    return;
+                }
+                
+                // Check file size (5MB max)
+                if (file.size > 5 * 1024 * 1024) {
+                    statusMessage.textContent = 'Error: File size exceeds 5MB limit.';
+                    statusMessage.className = 'status-message error-message';
+                    return;
+                }
+                
+                uploadedFile = file;
+                
+                // Enable publish button
+                publishButton.classList.remove('btn-disabled');
+                publishButton.disabled = false;
+                
+                statusMessage.textContent = 'Ready to publish: ' + file.name;
+                statusMessage.className = 'status-message';
+            }
+            
+            // Publish website
+            function publishWebsite() {
+                if (!uploadedFile) {
+                    statusMessage.textContent = 'Error: Please select a file first.';
+                    statusMessage.className = 'status-message error-message';
+                    return;
+                }
+                
+                // Reset messages
+                statusMessage.textContent = '';
+                successMessage.style.display = 'none';
+                linkContainer.style.display = 'none';
+                
+                // Show progress bar
+                progressContainer.style.display = 'block';
+                progressBar.style.width = '0%';
+                
+                // Disable buttons during upload
+                publishButton.classList.add('btn-disabled');
+                publishButton.disabled = true;
+                selectButton.classList.add('btn-disabled');
+                
+                // Create form data
+                const formData = new FormData();
+                formData.append('htmlFile', uploadedFile);
+
+                // Make API request to backend
+                fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Show success message
+                        progressContainer.style.display = 'none';
+                        successMessage.style.display = 'block';
+                        
+                        // Show link
+                        linkUrl.textContent = data.url;
+                        linkContainer.style.display = 'block';
+                        viewSiteButton.href = data.url;
+                        
+                        // Re-enable select button
+                        selectButton.classList.remove('btn-disabled');
+                    } else {
+                        throw new Error(data.error || 'Upload failed');
+                    }
+                })
+                .catch(error => {
+                    progressContainer.style.display = 'none';
+                    statusMessage.textContent = 'Error: ' + error.message;
+                    statusMessage.className = 'status-message error-message';
+                    
+                    // Re-enable buttons
+                    publishButton.classList.remove('btn-disabled');
+                    publishButton.disabled = false;
+                    selectButton.classList.remove('btn-disabled');
+                });
+
+                // Simulate progress for better UX
+                let width = 0;
+                const interval = setInterval(function() {
+                    width += 5;
+                    progressBar.style.width = width + '%';
+                    
+                    if (width >= 90) {
+                        clearInterval(interval);
+                    }
+                }, 100);
+            }
+        });
+    </script>
+</body>
+</html>
